@@ -1,0 +1,39 @@
+schema: spec-driven
+
+context: |
+  Project: opencode-dispatch (greenfield)
+  Presets: core-only
+  Development model: Spec-Anchored Development.
+
+  Constraints:
+  - Separate confirmed facts, assumptions, and open questions.
+  - Define explicit scope and out-of-scope boundaries.
+  - Inspect existing codebase, tests, and openspec/specs/ before proposing changes.
+  - Preserve existing behavior unless explicitly changing it in a delta spec.
+  - Keep AGENTS.md concise; put detailed design notes in docs/architecture/ or docs/decisions/.
+  - Add your project-specific tech stack and verification commands here.
+
+rules:
+  proposal:
+    - State the problem, expected outcome, and explicit scope vs out-of-scope.
+    - Identify affected capabilities under New Capabilities or Modified Capabilities.
+    - Distinguish behavior changes from implementation-only refactors.
+  specs:
+    - Express observable behavior with RFC 2119 requirements (SHALL / MUST) and WHEN/THEN scenarios.
+    - Include failure modes, edge cases, and non-functional constraints when relevant.
+  tasks:
+    - Break work into small, independently verifiable vertical slices.
+    - Include a concrete verification step for every task group.
+
+operations:
+  apply:
+    guidance:
+      - Inspect relevant code and tests before editing.
+      - Do not silently expand approved scope.
+      - Update task checkboxes in tasks.md as work progresses.
+      - Run focused verification before marking tasks complete.
+  archive:
+    guidance:
+      - Verify implementation and tests against proposal, specs, and tasks before archiving.
+      - Ensure openspec validate --all --strict passes with zero errors.
+      - Confirm maintained specs accurately reflect shipped behavior.

@@ -1,0 +1,32 @@
+name: Spec Gate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  openspec-validate:
+    name: Validate OpenSpec Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@latest
+
+      - name: Validate OpenSpec Specs and Changes
+        run: |
+          if [ ! -d "openspec" ]; then
+            echo "openspec/ directory not found"
+            exit 1
+          fi
+          openspec validate --all --strict
