@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Deterministic CLI orchestrator for running OpenCode workers in isolated git worktrees with independent verification and review packets.",
   "type": "module",
+  "packageManager": "pnpm@12.14.0",
   "engines": {
     "node": ">=20.0.0"
   },
