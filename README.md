@@ -39,6 +39,23 @@ To run without linking, replace `ocd` with `node dist/cli.js` in every command b
 
 To upgrade later: `git pull && pnpm install && pnpm build` in the clone directory.
 
+### Install the agent skill
+
+The repository ships a skill that tells an AI agent (Antigravity, Claude Code, Codex, or any other harness that reads `~/.agents/skills/`) when and how to call `ocd`. Without it, the agent has to be told about `ocd` in every conversation.
+
+```bash
+# macOS, Linux, or Git Bash on Windows
+mkdir -p ~/.agents/skills && cp -r skills/opencode-dispatch ~/.agents/skills/
+```
+
+```powershell
+# Windows PowerShell
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+Copy-Item -Recurse skills/opencode-dispatch "$HOME\.agents\skills\"
+```
+
+The skill source is [`skills/opencode-dispatch/SKILL.md`](skills/opencode-dispatch/SKILL.md).
+
 ## Quick start
 
 1. Make sure the OpenCode server is running:
@@ -185,10 +202,19 @@ ocd clean <run-id>
 
 Rules for the agent:
 
-- Write `task.md` fresh for each task. Use a new `branch` name for every run. Put real checks in `verify[]`; the worker's own claim that tests pass is never treated as verification.
+- Write `task.md` fresh for each task and give it a `branch` name that does not exist yet (see [Choosing a branch](#choosing-a-branch)).
 - After `clean`, the commits remain on `branch` in `repo`. Review, merge, or delete that branch yourself.
-- Do not run more than one `ocd run` at a time per target repository.
 - If `wait` returns a non-zero exit code, read `status` and `error` from the JSON before retrying.
+
+### Choosing a branch
+
+A branch belongs to one run. Reusing an existing branch is rejected with `BRANCH_ALREADY_EXISTS` or `BRANCH_ALREADY_CHECKED_OUT`.
+
+| Situation | What to do |
+|---|---|
+| Independent tasks | Give each its own branch from the same `base`. They can run at the same time; merge the branches afterwards. Running several `ocd run` commands at once has not been tested. |
+| A task that builds on an earlier one | Wait for the first run, then set the second task's `base` to the first run's branch and give it a new `branch`. |
+| Read-only tasks (review, explanation, search) | The worker still needs its own branch. It makes no commits, so finish with `ocd clean <run-id> --delete-branch`. |
 
 ## Safety model
 
@@ -227,7 +253,7 @@ Default location: `~/.local/state/opencode-dispatch` (override with `--state-dir
 
 ## Limitations
 
-- One run at a time per target repository. There is no queue and no parallel dispatch.
+- Each run needs a branch of its own, and there is no queue: the caller starts runs and merges their branches.
 - No merge or rebase step. `ocd` stops at the Review Packet; integrating the branch is up to the caller.
 - `verify[]` commands run with the system shell (`cmd.exe` on Windows, `/bin/sh` elsewhere), so avoid shell-specific syntax.
 - Coupled to the OpenCode v2 `/api/*` surface. See [ADR-0001](docs/decisions/0001-direct-opencode-http-and-worktree-isolation.md).
