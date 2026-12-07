@@ -15,7 +15,7 @@
 - `src/worktree.ts`: Isolated `git worktree` creation, `pre-push` hook injection, and cleanup.
 - `src/opencode.ts`: Direct OpenCode v2 HTTP + SSE client (`/api/session`, `/api/session/{id}/prompt`, `/api/event`, `/api/session/active`, `/api/session/{id}/interrupt`, `/api/session/{id}/message`, `/api/session/{id}/permission/{requestID}/reply`).
 - `src/verify.ts`: Independent post-worker verification command runner in the worktree.
-- `src/packet.ts` & `src/store.ts`: Run state persistence (`.dispatch/runs/<run-id>/`) and Review Packet generator (`review-packet.md` + JSON).
+- `src/packet.ts` & `src/store.ts`: Run state persistence (`~/.local/state/opencode-dispatch/runs/<run-id>/`, overridable via `--state-dir` / `OPENCODE_DISPATCH_STATE_DIR`) and Review Packet generator (`review-packet.md` + JSON).
 
 ## Critical Flows & External Dependencies
 
